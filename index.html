@@ -24,45 +24,20 @@
       }
     }
 
-    #news-wrapper {
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-    }
-
     tv-news-feed {
       display: block;
       width: 100%;
-      height: 100%;
+      height: 100vh;
     }
   </style>
+  <script>
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = new URL('/w/en/tv-news-feed.js', 'https://widgets.' + 'tradingview-widget.com').href;
+    document.head.appendChild(s);
+  </script>
 </head>
 <body>
-
-<div id="news-wrapper"></div>
-
-<script>
-  const moduleScript = document.createElement('script');
-  moduleScript.type = 'module';
-  const moduleUrl = new URL('/w/en/tv-news-feed.js', 'https://widgets.' + 'tradingview-widget.com');
-  moduleScript.src = moduleUrl.href;
-  document.head.appendChild(moduleScript);
-
-  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-  function renderNewsFeed() {
-    const wrapper = document.getElementById('news-wrapper');
-    wrapper.innerHTML = '<tv-news-feed></tv-news-feed>';
-  }
-
-  renderNewsFeed();
-
-  if (darkMediaQuery.addEventListener) {
-    darkMediaQuery.addEventListener('change', renderNewsFeed);
-  } else if (darkMediaQuery.addListener) {
-    darkMediaQuery.addListener(renderNewsFeed);
-  }
-</script>
-
+  <tv-news-feed></tv-news-feed>
 </body>
 </html>
