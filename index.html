@@ -33,22 +33,25 @@
     tv-news-feed {
       display: block;
       width: 100%;
-      /* Keep full height or use calc(100% + 32px) only for local testing */
       height: 100%;
     }
   </style>
-  <script type="module" src="https://tradingview-widget.com"></script>
 </head>
 <body>
 
 <div id="news-wrapper"></div>
 
 <script>
+  const moduleScript = document.createElement('script');
+  moduleScript.type = 'module';
+  const moduleUrl = new URL('/w/en/tv-news-feed.js', 'https://widgets.' + 'tradingview-widget.com');
+  moduleScript.src = moduleUrl.href;
+  document.head.appendChild(moduleScript);
+
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   function renderNewsFeed() {
     const wrapper = document.getElementById('news-wrapper');
-    // Re-inserting the element triggers tv-news-feed to read the current OS color-scheme
     wrapper.innerHTML = '<tv-news-feed></tv-news-feed>';
   }
 
