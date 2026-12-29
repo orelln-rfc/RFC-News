@@ -1,28 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>News Feed</title>
   <style>
+    :root {
+      color-scheme: light dark;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: transparent;
+      background: #ffffff;
     }
-    tv-news-feed {
-      display: block;
+
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #131722;
+      }
+    }
+
+    .tradingview-widget-container {
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tradingview-widget-container__widget,
+    .tradingview-widget-container iframe {
+      width: 100% !important;
+      height: calc(100vh - 32px) !important;
+      display: block;
     }
   </style>
 </head>
 <body>
-  <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-news-feed.js"></script>
 
-  <tv-news-feed></tv-news-feed>
+<div class="tradingview-widget-container" id="news-container"></div>
+
+<script>
+  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function renderNewsFeed(isDark) {
+    const container = document.getElementById('news-container');
+    const newsLink = new URL('/news/', 'https://www.' + 'tradingview.com').href;
+
+    container.innerHTML = `
+      <div class="tradingview-widget-container__widget"></div>
+      <div class="tradingview-widget-copyright">
+        <a href="${newsLink}" rel="noopener nofollow" target="_blank">
+          <span class="blue-text">Top Stories</span>
+        </a>
+        <span class="trademark">&nbsp;by TradingView</span>
+      </div>
+    `;
+
+    const script = document.createElement('script');
+    script.type = 'text/javascript';
+    const widgetUrl = new URL('/external-embedding/embed-widget-timeline.js', 'https://s3.' + 'tradingview.com');
+    script.src = widgetUrl.href;
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      feedMode: "all_symbols",
+      isTransparent: false,
+      displayMode: "regular",
+      width: "100%",
+      height: "100%",
+      colorTheme: isDark ? "dark" : "light",
+      locale: "en"
+    });
+    container.appendChild(script);
+  }
+
+  renderNewsFeed(darkMediaQuery.matches);
+
+  if (darkMediaQuery.addEventListener) {
+    darkMediaQuery.addEventListener('change', (e) => renderNewsFeed(e.matches));
+  } else if (darkMediaQuery.addListener) {
+    darkMediaQuery.addListener((e) => renderNewsFeed(e.matches));
+  }
+</script>
+
 </body>
 </html>
