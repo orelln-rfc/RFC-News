@@ -24,49 +24,40 @@
       }
     }
 
-    .tradingview-widget-container,
-    .tradingview-widget-container__widget,
-    .tradingview-widget-container iframe {
-      width: 100% !important;
-      height: 100vh !important;
+    #news-wrapper {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    tv-news-feed {
       display: block;
+      width: 100%;
+      /* Keep full height or use calc(100% + 32px) only for local testing */
+      height: 100%;
     }
   </style>
+  <script type="module" src="https://tradingview-widget.com"></script>
 </head>
 <body>
 
-<div class="tradingview-widget-container" id="news-container"></div>
+<div id="news-wrapper"></div>
 
 <script>
   const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function renderNewsFeed(isDark) {
-    const container = document.getElementById('news-container');
-    container.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
-
-    const script = document.createElement('script');
-    script.type = 'text/javascript';
-    const widgetUrl = new URL('/external-embedding/embed-widget-timeline.js', 'https://s3.' + 'tradingview.com');
-    script.src = widgetUrl.href;
-    script.async = true;
-    script.innerHTML = JSON.stringify({
-      feedMode: "all_symbols",
-      isTransparent: false,
-      displayMode: "regular",
-      width: "100%",
-      height: "100%",
-      colorTheme: isDark ? "dark" : "light",
-      locale: "en"
-    });
-    container.appendChild(script);
+  function renderNewsFeed() {
+    const wrapper = document.getElementById('news-wrapper');
+    // Re-inserting the element triggers tv-news-feed to read the current OS color-scheme
+    wrapper.innerHTML = '<tv-news-feed></tv-news-feed>';
   }
 
-  renderNewsFeed(darkMediaQuery.matches);
+  renderNewsFeed();
 
   if (darkMediaQuery.addEventListener) {
-    darkMediaQuery.addEventListener('change', (e) => renderNewsFeed(e.matches));
+    darkMediaQuery.addEventListener('change', renderNewsFeed);
   } else if (darkMediaQuery.addListener) {
-    darkMediaQuery.addListener((e) => renderNewsFeed(e.matches));
+    darkMediaQuery.addListener(renderNewsFeed);
   }
 </script>
 
